@@ -6,8 +6,7 @@
 <title>زخرفة وأدوات نص عربية</title>
 <meta name="description" content="زخرفة أسماء عربية، عدّاد كلمات وحروف، تنظيف نص، تحويل أرقام — مجانًا">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- AdsGram: بعد إنشاء وحدة الإعلان في partner.adsgram.ai ضع blockId في config أسفل الصفحة ثم فعّل السكربت:
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script> -->
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <style>
 :root{--bg:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#111);--muted:var(--tg-theme-hint-color,#666);--btn:var(--tg-theme-button-color,#2481cc);--btnfg:var(--tg-theme-button-text-color,#fff);--card:var(--tg-theme-secondary-bg-color,#f2f3f5)}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:640px;margin-inline:auto}
@@ -70,7 +69,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
 <script src="tools.js"></script>
 <script>
 // إعداد AdsGram: املأ blockId بعد إنشاء وحدة الإعلان، واتركه فارغًا لتعطيل الإعلانات
-var ADSGRAM_BLOCK_ID = "";
+var ADSGRAM_BLOCK_ID = "int-66813";
 function maybeShowAd(){
   if(!ADSGRAM_BLOCK_ID || typeof window.Adsgram === 'undefined') return;
   try{ window.Adsgram.init({blockId: ADSGRAM_BLOCK_ID}).show().catch(function(){}); }catch(e){}
@@ -117,6 +116,7 @@ document.querySelectorAll('[data-op]').forEach(function(b){
   b.onclick=function(){ cleanOut.textContent=T[b.dataset.op](cleanIn.value); };
 });
 document.getElementById('copyOut').onclick=function(){ copy(cleanOut.textContent,this); };
+setTimeout(maybeShowAd, 1500);
 </script>
 </body>
 </html>
