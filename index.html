@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زخرفة وأدوات نص عربية</title>
+<meta name="description" content="زخرفة أسماء عربية، عدّاد كلمات وحروف، تنظيف نص، تحويل أرقام — مجانًا">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- AdsGram: بعد إنشاء وحدة الإعلان في partner.adsgram.ai ضع blockId في config أسفل الصفحة ثم فعّل السكربت:
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script> -->
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--fg:var(--tg-theme-text-color,#111);--muted:var(--tg-theme-hint-color,#666);--btn:var(--tg-theme-button-color,#2481cc);--btnfg:var(--tg-theme-button-text-color,#fff);--card:var(--tg-theme-secondary-bg-color,#f2f3f5)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:640px;margin-inline:auto}
+h1{font-size:22px;margin:4px 0}p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:var(--card);color:var(--fg);font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--btn);color:var(--btnfg)}
+textarea,input{width:100%;padding:12px;border:1px solid #ccc3;border-radius:10px;background:var(--card);color:var(--fg);font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.row button{padding:9px 12px;border:0;border-radius:9px;background:var(--btn);color:var(--btnfg);cursor:pointer;font-size:14px}
+.row button.ghost{background:var(--card);color:var(--fg)}
+.out{background:var(--card);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:17px}
+.item button{border:0;background:var(--btn);color:var(--btnfg);border-radius:8px;padding:6px 12px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stats div{background:var(--card);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px}.stats span{color:var(--muted);font-size:12px}
+section{display:none}section.on{display:block}
+#ad-slot{margin:16px 0;text-align:center;color:var(--muted);font-size:12px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<h1>✦ زخرفة وأدوات نص عربية</h1>
+<p class="sub">زخرف اسمك، عدّ الكلمات، نظّف النص — مجانًا وبلا تسجيل</p>
+<nav class="tabs">
+  <button data-t="deco" class="on">زخرفة اسم</button>
+  <button data-t="count">عدّاد كلمات</button>
+  <button data-t="clean">تنظيف نص</button>
+</nav>
+
+<section id="deco" class="on">
+  <input id="name" placeholder="اكتب اسمك هنا… مثال: حمزة" maxlength="60">
+  <div id="decorated"></div>
+</section>
+
+<section id="count">
+  <textarea id="countIn" placeholder="الصق النص هنا…"></textarea>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section id="clean">
+  <textarea id="cleanIn" placeholder="الصق النص هنا ثم اختر العملية…"></textarea>
+  <div class="row">
+    <button data-op="cleanText">تنظيف مسافات</button>
+    <button data-op="dedupeLines">حذف سطور مكررة</button>
+    <button data-op="stripDiacritics">إزالة تشكيل</button>
+    <button data-op="toArabicDigits">أرقام عربية ١٢٣</button>
+    <button data-op="toLatinDigits">أرقام 123</button>
+    <button data-op="reverseText">عكس النص</button>
+  </div>
+  <div class="out" id="cleanOut"></div>
+  <div class="row"><button id="copyOut" class="ghost">نسخ النتيجة</button></div>
+</section>
+
+<div id="ad-slot"><!-- موضع إعلان AdsGram (اختياري، بعد الاعتماد) --></div>
+<footer>أداة مجانية — النص لا يغادر هاتفك</footer>
+
+<script src="tools.js"></script>
+<script>
+// إعداد AdsGram: املأ blockId بعد إنشاء وحدة الإعلان، واتركه فارغًا لتعطيل الإعلانات
+var ADSGRAM_BLOCK_ID = "";
+function maybeShowAd(){
+  if(!ADSGRAM_BLOCK_ID || typeof window.Adsgram === 'undefined') return;
+  try{ window.Adsgram.init({blockId: ADSGRAM_BLOCK_ID}).show().catch(function(){}); }catch(e){}
+}
+var tg = window.Telegram && window.Telegram.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
+var T = window.ArabicTools;
+function copy(txt, btn){
+  var done=function(){ if(btn){var o=btn.textContent;btn.textContent='تم النسخ ✓';setTimeout(function(){btn.textContent=o;},1200);} };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(done); }
+  else{ var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done(); }
+}
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on');});
+    document.querySelectorAll('section').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on'); document.getElementById(b.dataset.t).classList.add('on');
+  };
+});
+var nameIn=document.getElementById('name'), deco=document.getElementById('decorated');
+function renderDeco(){
+  deco.innerHTML='';
+  T.decorate(nameIn.value).forEach(function(s){
+    var d=document.createElement('div'); d.className='item';
+    var span=document.createElement('span'); span.textContent=s;
+    var btn=document.createElement('button'); btn.textContent='نسخ';
+    btn.onclick=function(){ copy(s,btn); };
+    d.appendChild(span); d.appendChild(btn); deco.appendChild(d);
+  });
+}
+nameIn.addEventListener('input',renderDeco); nameIn.value='حمزة'; renderDeco();
+
+var countIn=document.getElementById('countIn'), stats=document.getElementById('stats');
+function renderCount(){
+  var c=T.countText(countIn.value);
+  var rows=[[c.words,'كلمة'],[c.chars,'حرف'],[c.charsNoSpaces,'حرف بلا مسافات'],
+            [c.lines,'سطر'],[c.sentences,'جملة'],[c.readingMinutes,'دقيقة قراءة']];
+  stats.innerHTML=rows.map(function(r){return '<div><b>'+r[0]+'</b><span>'+r[1]+'</span></div>';}).join('');
+}
+countIn.addEventListener('input',renderCount); renderCount();
+
+var cleanIn=document.getElementById('cleanIn'), cleanOut=document.getElementById('cleanOut');
+document.querySelectorAll('[data-op]').forEach(function(b){
+  b.onclick=function(){ cleanOut.textContent=T[b.dataset.op](cleanIn.value); };
+});
+document.getElementById('copyOut').onclick=function(){ copy(cleanOut.textContent,this); };
+</script>
+</body>
+</html>
