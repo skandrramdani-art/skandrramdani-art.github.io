@@ -38,9 +38,39 @@ return [
 }
 function slugify(t){ return stripDiacritics((t||'').toLowerCase().trim())
 .replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'');}
+// --- Premium (500 Telegram Stars, one-time) ---
+var PREMIUM_PRICE_STARS=500;
+function decoratePremium(name){
+var n=(name||'').trim(); if(!n) return [];
+var spaced=n.split('').join(' ');
+var kashida=n.split('').join('ـ');
+return [
+'꧁༺✦ '+n+' ✦༻꧂','♛༺ '+n+' ༻♛','👑✦ '+n+' ✦👑','⚜️ '+kashida+' ⚜️',
+'༺♡ '+n+' ♡༻','✧･ﾟ: *✧･ﾟ:* '+n+' *:･ﾟ✧*:･ﾟ✧','【 '+n+' 】','◥ '+n+' ◤',
+'✿༺ '+n+' ༻✿','🌙✦ '+n+' ✦🌙','🔥༺ '+n+' ༻🔥','💎 '+n+' 💎',
+'★彡 '+n+' 彡★','꧁ '+spaced+' ꧂','༺ '+kashida+' ༻','✦ '+spaced+' ✦',
+'♡ '+kashida+' ♡','👑 '+kashida+' 👑','✨༺ '+n+' ༻✨','⚡ '+n+' ⚡',
+'🌹 '+n+' 🌹','🦁 '+n+' 🦁','🏆 '+n+' 🏆','✈️ '+n+' ✈️'
+];
+}
+function bioLines(name,role){
+var n=(name||'').trim(), r=(role||'').trim(); if(!n) return [];
+return [
+'✦ '+n+(r?' | '+r:'')+' ✦',
+'👑 '+n+(r?' — '+r:''),
+'🌙 '+n+(r?' • '+r:'')+' 🌙',
+'✨ '+n+(r?'\n'+r:'')+' ✨'
+];
+}
+function hashtagify(t){
+return (t||'').split(/[\s,،]+/).map(function(w){return w.trim();}).filter(Boolean)
+.map(function(w){return '#'+w.replace(/^#+/,'');}).join(' ');
+}
 var api={stripDiacritics:stripDiacritics,countText:countText,cleanText:cleanText,
 dedupeLines:dedupeLines,toArabicDigits:toArabicDigits,toLatinDigits:toLatinDigits,
-reverseText:reverseText,decorate:decorate,slugify:slugify};
+reverseText:reverseText,decorate:decorate,slugify:slugify,
+PREMIUM_PRICE_STARS:PREMIUM_PRICE_STARS,decoratePremium:decoratePremium,
+bioLines:bioLines,hashtagify:hashtagify};
 if (typeof module!=='undefined' && module.exports) module.exports=api;
 global.ArabicTools=api;
 })(typeof window!=='undefined'?window:globalThis);

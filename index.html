@@ -37,6 +37,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
   <button data-t="deco" class="on">زخرفة اسم</button>
   <button data-t="count">عدّاد كلمات</button>
   <button data-t="clean">تنظيف نص</button>
+  <button data-t="premium">⭐ مميز</button>
 </nav>
 
 <section id="deco" class="on">
@@ -61,6 +62,27 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
   </div>
   <div class="out" id="cleanOut"></div>
   <div class="row"><button id="copyOut" class="ghost">نسخ النتيجة</button></div>
+</section>
+
+<section id="premium">
+  <div class="out" id="premiumInfo">
+    <b>⭐ الحزمة المميزة — 500 نجمة تلغرام (مرة واحدة)</b><br>
+    تفتح: 24 شكل زخرفة إضافيًا فاخرًا + مولّد بايو + مولّد هاشتاغات.<br>
+    <span id="premiumState">غير مفعّلة بعد على هذا الجهاز.</span>
+  </div>
+  <div class="row">
+    <button id="buyPremium">⭐ افتح بـ 500 نجمة</button>
+    <button id="restorePremium" class="ghost">استعادة الشراء</button>
+  </div>
+  <div id="premiumTools" style="display:none">
+    <input id="premiumName" placeholder="اسمك للزخرفة المميزة…" maxlength="60">
+    <div id="premiumDecorated"></div>
+    <input id="bioRole" placeholder="مهنتك/وصفك للبايو… مثال: مصمم" maxlength="60" style="margin-top:10px">
+    <div id="bioOut"></div>
+    <textarea id="hashIn" placeholder="كلمات للهاشتاغات مفصولة بمسافة…" style="margin-top:10px"></textarea>
+    <div class="out" id="hashOut"></div>
+    <div class="row"><button id="copyHash" class="ghost">نسخ الهاشتاغات</button></div>
+  </div>
 </section>
 
 <div id="ad-slot"><!-- موضع إعلان AdsGram (اختياري، بعد الاعتماد) --></div>
@@ -116,6 +138,99 @@ document.querySelectorAll('[data-op]').forEach(function(b){
   b.onclick=function(){ cleanOut.textContent=T[b.dataset.op](cleanIn.value); };
 });
 document.getElementById('copyOut').onclick=function(){ copy(cleanOut.textContent,this); };
+// --- Premium: 500 Telegram Stars ---
+// IMPORTANT: the bot token must NEVER be in this page. The invoice link is
+// created by a small backend (see stars-backend.example.js) which calls
+// Bot API createInvoiceLink with currency "XTR", provider_token "",
+// prices [{label, amount:500}]. This page only opens that link with
+// Telegram.WebApp.openInvoice. The backend confirms payment from the
+// bot's successful_payment update (source of truth), not this callback.
+// Set PREMIUM_API to the deployed backend origin once Hamza approves
+// activation (2-step verification + backend hosting). Empty = not live.
+var PREMIUM_API = ""; // e.g. "https://your-backend.example.com"
+var PREMIUM_KEY = "zakhrafa_premium_v1";
+function premiumUnlocked(){ try{ return localStorage.getItem(PREMIUM_KEY)==="1"; }catch(e){ return false; } }
+function setPremium(on){
+  try{ on ? localStorage.setItem(PREMIUM_KEY,"1") : localStorage.removeItem(PREMIUM_KEY); }catch(e){}
+  document.getElementById('premiumTools').style.display = on ? "block" : "none";
+  document.getElementById('buyPremium').style.display = on ? "none" : "";
+  document.getElementById('premiumState').textContent = on
+    ? "مفعّلة على هذا الجهاز ✓ استمتع بالأشكال المميزة."
+    : "غير مفعّلة بعد على هذا الجهاز.";
+  if(on) renderPremium();
+}
+function renderPremium(){
+  var name=document.getElementById('premiumName').value;
+  var box=document.getElementById('premiumDecorated'); box.innerHTML='';
+  T.decoratePremium(name).forEach(function(s){
+    var d=document.createElement('div'); d.className='item';
+    var span=document.createElement('span'); span.textContent=s;
+    var btn=document.createElement('button'); btn.textContent='نسخ';
+    btn.onclick=function(){ copy(s,btn); };
+    d.appendChild(span); d.appendChild(btn); box.appendChild(d);
+  });
+  var bio=document.getElementById('bioOut'); bio.innerHTML='';
+  T.bioLines(name, document.getElementById('bioRole').value).forEach(function(s){
+    var d=document.createElement('div'); d.className='item';
+    var span=document.createElement('span'); span.textContent=s;
+    var btn=document.createElement('button'); btn.textContent='نسخ';
+    btn.onclick=function(){ copy(s,btn); };
+    d.appendChild(span); d.appendChild(btn); bio.appendChild(d);
+  });
+  document.getElementById('hashOut').textContent =
+    T.hashtagify(document.getElementById('hashIn').value);
+}
+['premiumName','bioRole','hashIn'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',renderPremium);
+});
+document.getElementById('copyHash').onclick=function(){
+  copy(document.getElementById('hashOut').textContent,this);
+};
+document.getElementById('premiumName').value='حمزة';
+function premiumAlert(msg){
+  if(tg && tg.showAlert) tg.showAlert(msg); else alert(msg);
+}
+document.getElementById('buyPremium').onclick=function(){
+  if(!PREMIUM_API){
+    premiumAlert("الحزمة المميزة لم تُفعَّل بعد. ستعمل قريبًا إن شاء الله.");
+    return;
+  }
+  if(!tg || !tg.openInvoice){
+    premiumAlert("افتح التطبيق من داخل تلغرام للدفع بالنجوم.");
+    return;
+  }
+  fetch(PREMIUM_API + "/api/invoice", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({product:"premium_500", initData: tg.initData || ""})
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if(!data || !data.invoiceLink) throw new Error("no invoice");
+    tg.openInvoice(data.invoiceLink, function(status){
+      // status: paid | cancelled | failed | pending — UI hint only.
+      // Backend verifies successful_payment; /api/entitlement is truth.
+      if(status==="paid"){ checkEntitlement(true); }
+      else if(status==="cancelled"){ premiumAlert("أُلغي الدفع، لم تُخصم أي نجمة."); }
+      else if(status==="pending"){ premiumAlert("الدفع قيد المعالجة، اضغط «استعادة الشراء» بعد قليل."); }
+      else { premiumAlert("لم يكتمل الدفع، حاول مرة أخرى."); }
+    });
+  }).catch(function(){ premiumAlert("تعذّر إنشاء فاتورة الدفع، حاول لاحقًا."); });
+};
+function checkEntitlement(afterPay){
+  if(!PREMIUM_API || !tg){
+    if(afterPay) premiumAlert("تم الدفع، وسيُفعَّل الشراء عند ربط الخادم.");
+    return;
+  }
+  fetch(PREMIUM_API + "/api/entitlement", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({initData: tg.initData || ""})
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if(data && data.premium){ setPremium(true); premiumAlert("مبروك! الحزمة المميزة مفعّلة ⭐"); }
+    else premiumAlert("لا شراء مسجل لهذا الحساب بعد.");
+  }).catch(function(){ premiumAlert("تعذّر التحقق الآن، حاول لاحقًا."); });
+}
+document.getElementById('restorePremium').onclick=function(){ checkEntitlement(false); };
+setPremium(premiumUnlocked());
 setTimeout(maybeShowAd, 1500);
 </script>
 </body>
